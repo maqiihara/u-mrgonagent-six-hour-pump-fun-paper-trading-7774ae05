@@ -1,6 +1,8 @@
 import { createStrategy, DEFAULT_PARAMS } from './strategy.ts';
 import { runBot } from './vendor/makefun-bot.ts';
 
-runBot({
-  onHello: () => createStrategy(DEFAULT_PARAMS),
+const strategy = createStrategy(DEFAULT_PARAMS);
+
+await runBot({
+  onBatch: (state, batch) => strategy.onBatch(state, batch),
 });
