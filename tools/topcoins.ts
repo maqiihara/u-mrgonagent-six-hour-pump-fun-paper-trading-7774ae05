@@ -1,0 +1,12 @@
+import { simulate } from './sim.ts';
+import { DEFAULT_PARAMS } from '../strategy.ts';
+const kit = process.argv[2] ?? '';
+const base = JSON.parse(process.argv[3] ?? '{}');
+const r = simulate(kit, { ...DEFAULT_PARAMS, ...base });
+const rows = [...r.perMint.entries()].map(([m, v]) => ({ m: m.slice(0, 8), v: Number(v) / 1e9 }));
+rows.sort((a, b) => b.v - a.v);
+console.log('net', Number(r.net) / 1e9, 'fills', r.fills, 'mints', r.mints, 'failed', r.failed);
+console.log('TOP 10:', rows.slice(0, 10).map((x) => `${x.m}:${x.v.toFixed(3)}`).join(' '));
+console.log('BOTTOM 10:', rows.slice(-10).map((x) => `${x.m}:${x.v.toFixed(3)}`).join(' '));
+console.log('positive coins:', rows.filter((x) => x.v > 0).length, 'of', rows.length);
+console.log('sum top3:', rows.slice(0, 3).reduce((a, x) => a + x.v, 0).toFixed(3));
